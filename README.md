@@ -1,6 +1,6 @@
-# Lumina Official Homepage
+# Okrome Official Homepage
 
-> **Lumina** 桌面端 AI 摄影快速精修工具的官方单页宣传网站，视觉风格参考 Notion 的极简黑白文档美学，并内置可交互的 AI 诊断清单与前后对比演示。
+> **Okrome** 桌面端 AI 摄影快速精修工具的官方单页宣传网站，视觉风格参考 Notion 的极简黑白文档美学，并内置可交互的 AI 诊断清单与前后对比演示。
 
 - 安装包公开分发仓库：[doom40k/lumina-releases](https://github.com/doom40k/lumina-releases/releases)
 - 技术栈：`pnpm` · `Vite` · `React` · `JavaScript` · `Tailwind CSS`（零 TypeScript）

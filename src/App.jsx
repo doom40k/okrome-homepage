@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Aperture,
   ArrowDownToLine,
   ArrowUpRight,
   Check,
@@ -163,25 +162,25 @@ const COMPARISON_ROWS = [
     dim: '上手难度',
     traditional: '几十个专业参数面板，小白不知从何下手',
     cloudAi: '黑盒一键滤镜，无法理解也无法局部微调',
-    lumina: 'AI 先看懂问题给清单，新手勾选即出片、老手精调全参',
+    okrome: 'AI 先看懂问题给清单，新手勾选即出片、老手精调全参',
   },
   {
     dim: '色彩与画质工程',
     traditional: '全靠手工经验平衡高光色偏与饱和度溢出',
     cloudAi: '重手套滤镜，常出现高饱和塑料感与天空断层',
-    lumina: 'Oklab + AgX + 3×3 矩阵 + TPDF 抖动 + C1 连续防断层护栏',
+    okrome: 'Oklab + AgX + 3×3 矩阵 + TPDF 抖动 + C1 连续防断层护栏',
   },
   {
     dim: '局部精修能力',
     traditional: '需要手动涂抹蒙版或付费订阅高级 AI 选区',
     cloudAi: '上传原图到云端处理，受限带宽与隐私顾虑',
-    lumina: '端侧 SAM 2.1 ONNX + MBD Trimap 锁边，树梢假山零白边',
+    okrome: '端侧 SAM 2.1 ONNX + MBD Trimap 锁边，树梢假山零白边',
   },
   {
     dim: '成本与数据隐私',
     traditional: '需长期付费订阅或复杂买断软件',
     cloudAi: '按张收费或会员订阅，云端留存照片风险',
-    lumina: '开源免费 · 自备 API Key / 本地 Ollama · 原图永不离开本机',
+    okrome: '开源免费 · 自备 API Key / 本地 Ollama · 原图永不离开本机',
   },
 ];
 
@@ -213,10 +212,13 @@ export default function App() {
 
   const primaryAsset =
     release.assets.find((a) => a.id === preferredId) || release.assets[0];
+  const appBundleName = primaryAsset?.fileName?.startsWith('Lumina_')
+    ? 'Lumina.app'
+    : 'okrome.app';
+  const xattrCommand = `xattr -cr /Applications/${appBundleName}`;
 
   const handleCopyXattr = () => {
-    const cmd = 'xattr -cr /Applications/Lumina.app';
-    navigator.clipboard?.writeText(cmd).then(() => {
+    navigator.clipboard?.writeText(xattrCommand).then(() => {
       setCopiedCmd(true);
       setTimeout(() => setCopiedCmd(false), 2000);
     });
@@ -227,11 +229,13 @@ export default function App() {
       {/* Sticky Minimal Notion Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#E8E8E5] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between px-6 sm:px-10">
-          <a href="#top" className="flex items-center gap-2.5 text-[#111111]">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] text-white">
-              <Aperture className="h-4 w-4 stroke-[2]" />
-            </span>
-            <span className="text-[15.5px] font-semibold tracking-[-0.02em]">Lumina</span>
+          <a href="#top" className="flex items-center gap-2 text-[#111111]">
+            <img
+              src="./logo.png"
+              alt="Okrome"
+              className="h-8 w-8 shrink-0 object-contain"
+            />
+            <span className="text-[15.5px] font-semibold tracking-[-0.02em]">Okrome</span>
             <span className="hidden rounded border border-[#E6E6E4] bg-[#F7F7F5] px-1.5 py-0.5 text-[10.5px] font-medium text-[#666666] sm:inline-block">
               {release.version}
             </span>
@@ -540,7 +544,7 @@ export default function App() {
         <section id="compare" className="mx-auto max-w-[1320px] px-6 pb-16 sm:px-10 sm:pb-20">
           <div className="mb-8 max-w-[680px]">
             <h2 className="text-[26px] font-bold tracking-[-0.025em] text-[#111111] sm:text-[34px]">
-              为什么 Lumina 更适合大多数摄影人
+              为什么 Okrome 更适合大多数摄影人
             </h2>
             <p className="mt-2 text-[15.5px] leading-relaxed text-[#555555]">
               兼顾零基础用户的「低决策成本」与资深玩家的「高画质掌控感」。
@@ -554,7 +558,7 @@ export default function App() {
                   <th className="px-5 py-3.5 font-semibold">对比维度</th>
                   <th className="px-5 py-3.5 font-semibold">传统专业软件</th>
                   <th className="px-5 py-3.5 font-semibold">云端一键 AI 修图</th>
-                  <th className="px-5 py-3.5 font-semibold text-[#111111]">Lumina</th>
+                  <th className="px-5 py-3.5 font-semibold text-[#111111]">Okrome</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#ECECEA] bg-white">
@@ -563,7 +567,7 @@ export default function App() {
                     <td className="px-5 py-4 font-semibold text-[#111111]">{row.dim}</td>
                     <td className="px-5 py-4 text-[#666666]">{row.traditional}</td>
                     <td className="px-5 py-4 text-[#666666]">{row.cloudAi}</td>
-                    <td className="px-5 py-4 font-medium text-[#111111]">{row.lumina}</td>
+                    <td className="px-5 py-4 font-medium text-[#111111]">{row.okrome}</td>
                   </tr>
                 ))}
               </tbody>
@@ -577,7 +581,7 @@ export default function App() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <h2 className="text-[28px] font-bold tracking-[-0.025em] text-[#111111] sm:text-[36px]">
-                  下载 Lumina {release.version}
+                  下载 Okrome {release.version}
                 </h2>
                 <p className="mt-2 text-[15px] text-[#555555]">
                   选择对应桌面平台安装包，安装后填入自己的视觉大模型 API Key（或连接本地 Ollama）即可开修。
@@ -658,7 +662,7 @@ export default function App() {
                 </div>
                 <div className="flex items-center gap-2 rounded-lg border border-[#E6E6E4] bg-[#F7F7F5] px-3.5 py-2">
                   <code className="font-mono text-[12px] text-[#111111]">
-                    xattr -cr /Applications/Lumina.app
+                    {xattrCommand}
                   </code>
                   <button
                     type="button"
@@ -688,8 +692,8 @@ export default function App() {
       <footer className="border-t border-[#E8E8E5] bg-white py-8">
         <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-4 px-6 text-[12.5px] text-[#777777] sm:flex-row sm:items-center sm:px-10">
           <div className="flex items-center gap-2 text-[#111111]">
-            <Aperture className="h-4 w-4" />
-            <span className="font-semibold">Lumina</span>
+            <img src="./logo.png" alt="Okrome" className="h-5 w-5 shrink-0 object-contain" />
+            <span className="font-semibold">Okrome</span>
             <span className="text-[#888888]">· Built with Tauri v2, Rust &amp; SAM 2.1</span>
           </div>
           <div className="flex items-center gap-5">
