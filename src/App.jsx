@@ -22,8 +22,8 @@ import {
   detectPreferredAssetId,
   FALLBACK_RELEASE,
   GITHUB_REPO,
+  HOMEPAGE_REPO_URL,
   RELEASES_URL,
-  REPO_URL,
   normalizeReleasePayload,
 } from './data/releaseData.js';
 
@@ -257,12 +257,12 @@ export default function App() {
 
           <div className="flex items-center gap-2">
             <a
-              href={REPO_URL}
+              href={RELEASES_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E2E2DF] bg-white px-3 text-[12.5px] font-medium text-[#333333] transition hover:border-[#111111] hover:text-[#111111]"
             >
-              <span>GitHub</span>
+              <span>Releases</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <a
@@ -693,8 +693,8 @@ export default function App() {
             <span className="text-[#888888]">· Built with Tauri v2, Rust &amp; SAM 2.1</span>
           </div>
           <div className="flex items-center gap-5">
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-[#111111]">
-              源代码仓库
+            <a href={HOMEPAGE_REPO_URL} target="_blank" rel="noreferrer" className="hover:text-[#111111]">
+              官网仓库
             </a>
             <a href={RELEASES_URL} target="_blank" rel="noreferrer" className="hover:text-[#111111]">
               版本发布
