@@ -287,14 +287,14 @@ export default function App() {
             </div>
 
             <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.035em] text-[#111111] sm:text-[52px]">
-              AI 智能诊断照片问题，
+              AI 智能分析影像问题，
               <br />
-              按需勾选调节，本地无损精修导出
+              以现代色彩科学实现本地无损精修
             </h1>
 
             <p className="mx-auto mt-5 max-w-[720px] text-[15.5px] leading-[1.7] text-[#555555] sm:text-[17px]">
-              导入照片后，视觉大模型将结合直方图分析曝光、色彩与局部光影并生成结构化清单；按需勾选调整项与强度滑块，
-              即可结合端侧局部蒙版与色彩科学引擎在本地完成专业精修与原画质导出，兼顾新手的高效出片与摄影师的精细控制。
+              由视觉大模型结合定量直方图诊断曝光、色彩与主体光影缺陷，配合端侧局部语义分割、Oklab 减色密度与 AgX 高光滚落引擎，
+              在本地完成高画质渲染与无损导出。
             </p>
 
             {/* Primary & Secondary Action Buttons */}
