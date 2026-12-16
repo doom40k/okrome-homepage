@@ -11,7 +11,7 @@ export const FALLBACK_RELEASE = {
     {
       id: 'macos-arm64',
       os: 'macOS',
-      arch: 'Apple Silicon (M1–M4)',
+      arch: 'Apple Silicon',
       ext: '.dmg',
       fileName: 'okrome_0.1.2_aarch64.dmg',
       sizeText: '13.2 MB',
