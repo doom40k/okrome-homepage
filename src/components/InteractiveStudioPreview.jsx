@@ -436,10 +436,10 @@ export default function InteractiveStudioPreview() {
         </div>
       </div>
 
-      {/* 2. Workspace Body: Left Canvas Stage + Right Darkroom Inspector Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12">
+      {/* 2. Workspace Body: Left Canvas Stage + Right 370px Darkroom Inspector */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px]">
         {/* Left: Studio Canvas + Floating Bottom HUD */}
-        <div className="relative flex flex-col items-center justify-center border-b border-[#E8E8E5] bg-[#EFEFED] px-4 pt-5 pb-16 sm:px-7 lg:col-span-8 lg:border-r lg:border-b-0">
+        <div className="relative flex flex-col items-center justify-center border-b border-[#E8E8E5] bg-[#EFEFED] px-5 pt-6 pb-16 sm:px-9 lg:border-r lg:border-b-0">
           <div
             ref={stageRef}
             style={{ transform: `scale(${zoom})` }}
@@ -604,7 +604,7 @@ export default function InteractiveStudioPreview() {
         </div>
 
         {/* Right: Darkroom Inspector Sidebar (Exact match to real app structure) */}
-        <div className="flex flex-col justify-between bg-[#FBFBFA] lg:col-span-4">
+        <div className="flex flex-col justify-between bg-[#FBFBFA]">
           {/* Inspector Top Controls */}
           <div className="border-b border-[#E8E8E5] px-3.5 pt-3 pb-2.5">
             <div className="mb-2 flex items-center justify-between">
@@ -879,11 +879,16 @@ export default function InteractiveStudioPreview() {
             ) : (
               /* Interactive Manual Sliders View */
               <div className="space-y-2.5 rounded-xl border border-[#E6E6E4] bg-white p-3">
-                <div className="text-[11px] font-semibold text-[#111111]">手动微调与色彩科学</div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-[#111111]">
+                    基础光影 · 色彩科学微调
+                  </span>
+                  <span className="text-[9.5px] text-[#888888]">实时渲染</span>
+                </div>
                 <div className="space-y-2">
                   <div>
                     <div className="mb-0.5 flex justify-between text-[10px]">
-                      <span className="text-[#555555]">曝光</span>
+                      <span className="text-[#555555]">曝光（Exposure）</span>
                       <span className="tabular-nums font-medium text-[#111111]">
                         {manualExposure > 0 ? '+' : ''}
                         {manualExposure.toFixed(2)} EV
@@ -901,7 +906,7 @@ export default function InteractiveStudioPreview() {
                   </div>
                   <div>
                     <div className="mb-0.5 flex justify-between text-[10px]">
-                      <span className="text-[#555555]">对比度</span>
+                      <span className="text-[#555555]">对比度（Contrast）</span>
                       <span className="tabular-nums font-medium text-[#111111]">
                         {manualContrast > 0 ? '+' : ''}
                         {Math.round(manualContrast)}
@@ -935,6 +940,15 @@ export default function InteractiveStudioPreview() {
                       className="notion-slider"
                     />
                   </div>
+                </div>
+                <div className="flex flex-wrap gap-1 border-t border-[#F0F0EE] pt-2 text-[9px] text-[#666666]">
+                  {['高光/阴影', '色温/色调', '白场/黑场', '8通道 HSL', '3-Way 色轮', '清晰度/去朦胧'].map(
+                    (tag) => (
+                      <span key={tag} className="rounded bg-[#F7F7F5] px-1.5 py-0.5">
+                        {tag}
+                      </span>
+                    ),
+                  )}
                 </div>
               </div>
             )}
