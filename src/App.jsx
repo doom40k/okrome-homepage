@@ -287,14 +287,14 @@ export default function App() {
             </div>
 
             <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.035em] text-[#111111] sm:text-[52px]">
-              AI 帮你找出照片问题，
+              AI 智能诊断照片问题，
               <br />
-              勾选确认，本地直接修好导出
+              按需勾选调节，本地无损精修导出
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[700px] text-[15.5px] leading-[1.7] text-[#555555] sm:text-[17px]">
-              打开照片后，AI 会先分析哪里过曝、发灰或主体偏暗并列成清晰清单；你只要勾选想改的项目、拖动滑块控制轻重，
-              就能在本地直接无损修好并导出原图——不懂调参数的新手能直接出片，摄影爱好者也能继续手动精调曲线、HSL 与色彩科学。
+            <p className="mx-auto mt-5 max-w-[720px] text-[15.5px] leading-[1.7] text-[#555555] sm:text-[17px]">
+              导入照片后，视觉大模型将结合直方图分析曝光、色彩与局部光影并生成结构化清单；按需勾选调整项与强度滑块，
+              即可结合端侧局部蒙版与色彩科学引擎在本地完成专业精修与原画质导出，兼顾新手的高效出片与摄影师的精细控制。
             </p>
 
             {/* Primary & Secondary Action Buttons */}
