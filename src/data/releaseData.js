@@ -1,7 +1,7 @@
-export const GITHUB_REPO = 'doom40k/lumina-releases';
+export const GITHUB_REPO = 'doom40k/okrome-releases';
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
-export const HOMEPAGE_REPO_URL = 'https://github.com/doom40k/lumina-homepage';
+export const HOMEPAGE_REPO_URL = 'https://github.com/doom40k/okrome-homepage';
 
 export const FALLBACK_RELEASE = {
   version: 'v0.1.1',
