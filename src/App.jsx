@@ -286,15 +286,15 @@ export default function App() {
               <span>macOS &amp; Windows 免费开源</span>
             </div>
 
-            <h1 className="text-[34px] leading-[1.13] font-bold tracking-[-0.035em] text-[#111111] sm:text-[54px]">
-              懂审片的 AI 暗房，
+            <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.035em] text-[#111111] sm:text-[52px]">
+              AI 帮你找出照片问题，
               <br />
-              也是可精调的色彩实验室
+              勾选确认，本地直接修好导出
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[680px] text-[15.5px] leading-[1.7] text-[#555555] sm:text-[17.5px]">
-              不会修图的新手，跟随 AI 审片清单勾选即可立竿见影；追求画质的摄影爱好者，
-              可用 Oklab 色彩科学、3D LUT、单调曲线与端侧局部蒙版逐项精调，本地无损直出。
+            <p className="mx-auto mt-5 max-w-[700px] text-[15.5px] leading-[1.7] text-[#555555] sm:text-[17px]">
+              打开照片后，AI 会先分析哪里过曝、发灰或主体偏暗并列成清晰清单；你只要勾选想改的项目、拖动滑块控制轻重，
+              就能在本地直接无损修好并导出原图——不懂调参数的新手能直接出片，摄影爱好者也能继续手动精调曲线、HSL 与色彩科学。
             </p>
 
             {/* Primary & Secondary Action Buttons */}
