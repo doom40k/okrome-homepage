@@ -21,7 +21,6 @@ import {
   detectPreferredAssetId,
   FALLBACK_RELEASE,
   GITHUB_REPO,
-  HOMEPAGE_REPO_URL,
   RELEASES_URL,
   normalizeReleasePayload,
 } from './data/releaseData.js';
@@ -29,20 +28,20 @@ import {
 const AUDIENCE_CARDS = [
   {
     audience: '致「不知道怎么调参数」的新手',
-    headline: '像请了一位商业修图师，先看片诊断、再帮你在本地把关',
+    headline: '像请了一位专业修图师，先看片诊断、再帮你在本地把关',
     points: [
       '不用看懂直方图或曲线术语，AI 会结合画面数据列出清晰的问题清单与建议强度',
       '每条建议都能单独勾选、拖动 0%–150% 滑块，随时按住空格对比原图效果',
-      '出片前引擎会自动预渲染检验直方图，拦截高光溢出、天空压灰与过度饱和，不怕修废片',
+      '出片前引擎会自动进行本地预检，拦截高光溢出、天空压灰与过度饱和，怎么调都不容易废片',
     ],
   },
   {
     audience: '致「追求精确控制」的摄影爱好者',
-    headline: 'AI 负责策划分色，底层交由线性光与 ICC 色彩引擎精确执行',
+    headline: 'AI 负责策划分色，底层交由桌面级高精色彩引擎执行',
     points: [
-      '全链路 ICC 色彩管理，自动转换 Display P3 / Adobe RGB 广色域照片，导出可选目标色域',
-      '支持线性光 AgX 高光滚落、6 套相机色彩引擎、.cube 3D LUT、3-Way 色轮与 8 通道 HSL',
-      '四模型本地协同选区（SAM 2.1 + YOLOE + 景深 + 人像解析），原分辨率直出保留完整 EXIF',
+      '全链路广色域色彩管理，自动识别 Display P3 / Adobe RGB 照片，导出可选目标色彩配置',
+      '内置多款相机与电影级色彩风格、支持外部 .cube 3D LUT、3-Way 色轮与 8 通道 HSL 分色',
+      '高精度本地智能抠图与景深分离，原分辨率直出 JPEG / WebP / PNG 并完整保留 EXIF 信息',
     ],
   },
 ];
@@ -50,35 +49,35 @@ const AUDIENCE_CARDS = [
 const THREE_PILLARS = [
   {
     icon: Sparkles,
-    label: '01 · AI 审片闭环与多模型选区',
-    title: '看清编号再定位，出片前先做本地验片',
-    desc: '在调用视觉大模型前，本地先完成目标检测、景深估算与直方图测量，并将物体编号标在分析图上；大模型返回结构化方案后，引擎还会先本地试渲染一遍，确认画面健康再呈现给你。',
+    label: '01 · AI 审片诊断与智能选区',
+    title: '精准区分画面主体，出片前先做本地验片',
+    desc: '在调用视觉大模型前，本地先完成主体识别、前后景层次分析与亮度分布测量；大模型返回调色建议后，引擎还会自动完成一次快速预审，确认画面健康不过曝再呈现给你。',
     bullets: [
-      'Set-of-Mark 视觉编号定位：AI 直接按 #1/#2 编号点选人物、花鸟或建筑，告别框选偏移',
-      '四模型端侧协同抠图：YOLOE 认物体、Depth Anything V2 分前后景、SegFormer 专精人像皮肤、SAM 2.1 精细分割',
-      'Actor-Critic 预渲染自检：兼容 OpenAI / Gemini / Claude 原生结构化输出，过曝或偏灰自动回调',
+      '智能主体定位：AI 自动锁定人物、花鸟、建筑或天空等关键区域，告别框选偏移与错位误调',
+      '多维度场景感知：协同区分前景、中景、远景、人像肤色与天空边缘，选区干净服帖',
+      '预渲染画质守门：兼容主流视觉大模型，自动拦截过曝高光与灰暗塌陷，稳住出片底线',
     ],
   },
   {
     icon: Palette,
     label: '02 · 线性光色彩科学与广色域管理',
-    title: '在线性光下调影调，把色彩空间交给专业管线',
-    desc: '摒弃直接套在 8-bit 画面上的生硬滤镜。从解码阶段读取内嵌 ICC 描述文件开始，全部曝光、去雾与风格化都在线性光和 Oklab 感知空间中平滑运算。',
+    title: '在线性光下调影调，把色彩交给专业管线',
+    desc: '摒弃直接套在 8-bit 画面上的生硬滤镜。从读取照片内嵌色彩配置开始，全部曝光、去雾与风格化都在宽容度更高的线性光与感知均匀空间中平滑运算。',
     bullets: [
-      '全链路 ICC 色彩管理：原生识别 Display P3 / Adobe RGB，导出支持嵌入 sRGB、Display P3 或 Adobe RGB',
-      '内置 5 套相机/电影色彩科学（哈苏自然、富士经典正片、柯达 Portra、电影青橙、莱卡德味）',
-      '支持导入专业 .cube 3D LUT 与 Oklab 3-Way 阴影/中间调/高光色轮，色度变化不发灰',
+      '全链路色彩管理：原生识别 Display P3 / Adobe RGB，导出支持嵌入 sRGB、Display P3 或 Adobe RGB',
+      '内置 5 套经典色彩科学（哈苏自然、富士经典正片、柯达 Portra、电影青橙、莱卡德味）',
+      '支持导入专业 .cube 3D LUT 与阴影/中间调/高光三段式色轮，色度变换不发灰、不断层',
     ],
   },
   {
     icon: SlidersHorizontal,
     label: '03 · 完备的基础与质感微调台',
     title: '从一站式影调平衡到暗房全参数精修',
-    desc: '既可以用 AI 生成的局部与全局条目一键出片，也可以随时切换到「手动微调」叠加完整参数组，所有操作在单遍多线程管线里一次合成。',
+    desc: '既可以用 AI 生成的局部与全局条目一键出片，也可以随时切换到「手动微调」面板叠加完整参数组，所有调整在高性能原生管线中一次无损合成。',
     bullets: [
-      '基础影调与色阶：曝光、高光/阴影、白场/黑场/伽马、白平衡与保单调色调曲线',
-      '高频质感与氛围：暗通道去雾（Dehaze）、Texture 微结构、防光晕清晰度、高光柔光（Glow）与边缘保护锐化',
-      '人像与风光专项保护：天空全天穹无缝贴合，人像皮肤独立解析不连带背景误调',
+      '基础影调与色阶：曝光、高光/阴影、白场/黑场/伽马、白平衡与顺滑色调曲线',
+      '高频质感与氛围：自然去雾（Dehaze）、微纹理增强、防光晕清晰度、高光柔光与边缘保护锐化',
+      '人像与风光专项保护：大面积天空无缝贴合，人像皮肤独立润饰不连带背景变色',
     ],
   },
 ];
@@ -86,74 +85,74 @@ const THREE_PILLARS = [
 const ALGORITHM_SPECS = [
   {
     code: 'COLOR-01',
-    name: '线性光工作流与 AgX 高光滚落',
-    english: 'Scene-Referred Linear + AgX Highlight Inset',
+    name: '宽容度高光滚落保护',
+    english: 'Highlight Roll-Off Protection',
     summary:
-      '将图片转换到线性空间后再进行曝光、色温与对比度运算，并借鉴电影工业 AgX 思路，在强高光接近过曝前提前做平滑压缩与色彩收敛，让逆光天空和霓虹灯牌不再惨白死硬。',
-    benefit: '逆光高亮保留空气感与细节，不泛灰也不刺眼',
+      '在线性光学模型下处理曝光、色温与反差，针对接近过曝的高亮区域提前做平滑压缩与色彩收敛，让逆光天空、云层与强光灯牌保留空气感与细节。',
+    benefit: '强光逆光顺滑自然，不死白也不泛灰',
   },
   {
     code: 'COLOR-02',
-    name: 'Oklab 减色密度与白点守恒校准',
-    english: 'Oklab Dye Density + Exact White-Point Matrix',
+    name: '感知色彩密度与白点守恒',
+    english: 'Perceptual Color Density',
     summary:
-      '在更贴近人眼视觉的 Oklab 空间里适当加深高饱和色彩的厚度，让红黄绿更有胶片质感；三原色校准矩阵严格保持白点守恒，调偏色相时纯白高光与中性灰不会跟着染色。',
-    benefit: '色彩厚重通透，告别数码高饱和的塑料感',
+      '模拟胶片在深色区域的染料厚重感，在人眼视觉均匀空间内适度加深饱和色彩厚度，同时严格守恒纯白与中性灰基准，调偏色相时白墙与云彩绝不染脏。',
+    benefit: '色彩饱满油润，告别数码高饱和的塑料感',
   },
   {
     code: 'COLOR-03',
-    name: '全链路 ICC 广色域管理与抗断层抖动',
-    english: 'moxcms ICC Pipeline + 8-bit Smooth Dither',
+    name: '全链路广色域管理与抗断层',
+    english: 'Wide-Gamut Color Management',
     summary:
-      '通过 moxcms 自动解析相机或手机直出的 Display P3 / Adobe RGB 配置并对齐色彩基准，输出回转 8-bit 前加入极轻微的无色偏随机抖动，防止平滑渐变出现一圈圈色带。',
-    benefit: 'P3 / Adobe RGB 广色域不偏色，渐变天空零色带',
+      '自动读取原片内嵌的 Display P3 或 Adobe RGB 描述文件进行色彩空间校准，并在最终输出前通过精细平滑算法处理过渡灰阶，防止大面积渐变天空出现色带。',
+    benefit: '广色域原片不偏色，渐变天空零色带断层',
   },
   {
     code: 'MASK-01',
-    name: '四模型融合抠图与全天穹无缝贴合',
-    english: 'YOLOE + Depth + FaceParsing + SAM 2.1',
+    name: '多维端侧智能抠图与轮廓贴合',
+    english: 'Adaptive Local Masking',
     summary:
-      '针对常见拍摄主题各司其职：YOLOE 精准框定飞鸟、花卉与建筑，SegFormer 专盯面部皮肤，Depth Anything V2 按前后景景深隔离虚化背景，天空选区还会自动桥接被高塔或树干隔断的区域。',
-    benefit: '主体与背景分离干净，高塔树梢旁不留缺口与白边',
+      '针对风景、人像与微距等常见主题优化局部识别策略，结合景深分布与边缘引导将选区精准吸合至高塔、发丝、树梢与花瓣边缘，减少白边与误选。',
+    benefit: '主体与背景干脆分离，复杂边缘不留光晕',
   },
   {
     code: 'AGENT-01',
-    name: 'Set-of-Mark 编号与预渲染闭环校验',
-    english: 'SoM Grounding + 512px Critic Loop',
+    name: 'AI 空间理解与出片闭环自检',
+    english: 'Closed-Loop Quality Guard',
     summary:
-      '先由本地 ONNX 识别画面主体并在预览图上标注编号，让大模型“看号点菜”而非盲猜坐标；收到方案后本地立即按 512px 试渲染并对比直方图变化，一旦发现过曝或压灰立即自动修正或复审。',
-    benefit: '大幅减少 AI 选错区域或手重调废片的概率',
+      '在诊断阶段为大模型提供客观光影与主体分布参考，拿到方案后先由本地引擎预检验成片亮度、高光与饱和度变化，拦截过激参数后再交由用户预览确认。',
+    benefit: '有效降低 AI 选错区域或手重调废片的概率',
   },
   {
     code: 'DETAIL-01',
-    name: '暗通道去雾、Texture 与边缘保护锐化',
-    english: 'Guided Dehaze + Texture + Edge-Masked Sharpen',
+    name: '去雾、Texture 与边缘保护锐化',
+    english: 'Edge-Aware Detail Engine',
     summary:
-      '结合引导滤波估算雾霾透射率实现通透去灰，用带通滤镜独立刻画建筑与风光纹理（Texture），再搭配边缘遮罩的清晰度与锐化算法，只强化真实轮廓而跳过天空等平滑噪点区。',
-    benefit: '画面通透立体，明暗交界与天空始终保持干净',
+      '智能区分真实物体轮廓与天空等平滑区域，在不产生黑白光晕的前提下独立强化材质纹理、通透去灰并柔化高光氛围，同时避免放大平滑区域的颗粒噪点。',
+    benefit: '细节立体通透，暗部与天空依然纯净细腻',
   },
 ];
 
 const PIPELINE_STEPS = [
   {
     step: '1',
-    title: '直方图测量 + 本地物体与景深感知',
-    detail: '解码 ICC 色彩配置并并行运行 YOLOE 与 Depth Anything V2，生成亮度分布遥测与带编号的物体层次清单。',
+    title: '色彩解码 + 本地画面感知',
+    detail: '读取原图色彩配置并测量全局影调分布，同时完成画面主体、前后景深度与人像区域识别。',
   },
   {
     step: '2',
-    title: 'SoM 编号发给 AI · 原生结构化返回',
-    detail: '只将带编号的 1280px 压缩图与直方图发给你的视觉大模型，按协议严格输出稀疏调色方案，原始大图不离开电脑。',
+    title: '智能审片 + 结构化调色建议',
+    detail: '仅将压缩后的预览图与影调统计发送给你的视觉大模型，生成可解释的分级调色清单，原图始终留在本机。',
   },
   {
     step: '3',
-    title: '四模型本地抠图 + 预渲染自检',
-    detail: 'SAM 2.1、人像解析与天空贴合生成精准蒙版后，立即做一次 512px 快速试渲染检验成片直方图，确保色彩和曝光稳妥。',
+    title: '精细选区 + 本地效果核验',
+    detail: '对天空、人物、花鸟或建筑生成边缘干净的局部蒙版，并通过内部预检修正潜在过曝或偏色，保证成片稳定耐看。',
   },
   {
     step: '4',
-    title: '单遍并行渲染 + 广色域无损导出',
-    detail: '利用多核在原图分辨率上一次性融合所有局部与全局调色，无损导出 JPEG / WebP / PNG 并写回 EXIF 与目标 ICC。',
+    title: '原生并行渲染 + 广色域无损导出',
+    detail: '利用多核性能在原图分辨率上一次性融合局部与全局调色，无损导出 JPEG / WebP / PNG 并保留完整 EXIF 与色彩配置。',
   },
 ];
 
@@ -168,19 +167,19 @@ const COMPARISON_ROWS = [
     dim: '色彩科学工程',
     traditional: '全靠手动经验控高光、防过饱和',
     cloudAi: '重手滤镜常见饱和溢出与天空色带断层',
-    okrome: '线性光 + AgX + Oklab + 完整 ICC 管理，出片稳且耐看',
+    okrome: '线性光色彩管线 + 广色域全链路管理，出片通透耐看',
   },
   {
     dim: '局部选区精度',
     traditional: '需手工画蒙版或订阅高价云端选区服务',
     cloudAi: '往往只做全局滤镜，或将原图传至云端识别',
-    okrome: '本地四模型协同 + SoM 编号点选，精准区分天空、人像、花鸟与前后景',
+    okrome: '本地多维度智能选区，精准区分天空、人像、花鸟与前后景',
   },
   {
     dim: '防翻车与隐私',
-    traditional: '需要长期订阅或买断，全靠人眼把关',
-    cloudAi: '按张付费或会员制，存在原图留存云端风险',
-    okrome: '本地预渲染闭环自检 · 开源免费 · 原图始终留在本机',
+    traditional: '需要长期订阅，全靠人眼把关',
+    cloudAi: '按张付费或强制上传，存在原图留存云端风险',
+    okrome: '本地预检防翻车 · 原生桌面级性能 · 原图始终留在本机',
   },
 ];
 
@@ -249,10 +248,10 @@ export default function App() {
               核心能力
             </a>
             <a href="#algorithms" className="transition hover:text-[#111111]">
-              核心算法
+              专业特性
             </a>
             <a href="#architecture" className="transition hover:text-[#111111]">
-              管线架构
+              工作流程
             </a>
             <a href="#download" className="transition hover:text-[#111111]">
               下载安装包
@@ -285,9 +284,7 @@ export default function App() {
         <section className="mx-auto max-w-[1320px] px-6 pt-14 pb-10 sm:px-10 sm:pt-20 sm:pb-14">
           <div className="mx-auto max-w-[840px] text-center">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E6E6E4] bg-[#F7F7F5] px-3.5 py-1 text-[12px] font-medium text-[#444444]">
-              <span>Tauri v2 · 线性光色彩引擎 · 四模型 ONNX 协同选区</span>
-              <span className="text-[#BBBBBB]">·</span>
-              <span>macOS &amp; Windows 免费开源</span>
+              <span>桌面级 AI 影像工作站 · 本地高精度色彩引擎 · macOS &amp; Windows 原生应用</span>
             </div>
 
             <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.035em] text-[#111111] sm:text-[52px]">
@@ -297,7 +294,7 @@ export default function App() {
             </h1>
 
             <p className="mx-auto mt-5 max-w-[720px] text-[15.5px] leading-[1.7] text-[#555555] sm:text-[17px]">
-              用本地识别与编号标记引导大模型精准看片，再通过线性光引擎、全链路 ICC 色彩管理与本地预渲染自检，在你的电脑上直接完成高画质精修与广色域导出。
+              AI 自动读懂画面问题并给出分项建议，搭配本地智能主体识别与高精色彩管理引擎，在你的电脑上直接完成精修与无损导出。
             </p>
 
             {/* Primary & Secondary Action Buttons */}
@@ -415,17 +412,17 @@ export default function App() {
             <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div className="max-w-[740px]">
                 <div className="mb-2 inline-flex items-center gap-1.5 rounded border border-[#E2E2DF] bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#444444]">
-                  <span>PURE RUST IMAGING ENGINE</span>
+                  <span>CORE IMAGING CAPABILITIES</span>
                 </div>
                 <h2 className="text-[26px] font-bold tracking-[-0.025em] text-[#111111] sm:text-[34px]">
-                  底层图像算法矩阵
+                  专业级影像处理能力
                 </h2>
                 <p className="mt-2 text-[15.5px] leading-relaxed text-[#555555]">
-                  用经过验证的视觉与色彩工程打底——新手看到的是自然不翻车的成片，进阶用户看到的是经得起放大的边缘和过渡。
+                  从高光动态压缩、广色域管理到边缘贴合选区，兼顾新手的省心直出与专业用户的画质苛求。
                 </p>
               </div>
               <div className="shrink-0 rounded-lg border border-[#E2E2DF] bg-white px-3.5 py-2 text-[12px] text-[#555555]">
-                全流程 <strong className="text-[#111111]">平滑连续映射 + ICC 管理</strong> · 拒绝断层与色偏
+                全流程 <strong className="text-[#111111]">平滑影调与广色域管理</strong> · 拒绝断层与色偏
               </div>
             </div>
 
@@ -467,10 +464,10 @@ export default function App() {
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-[700px]">
               <h2 className="text-[26px] font-bold tracking-[-0.025em] text-[#111111] sm:text-[34px]">
-                端云协同的确定性精修管线
+                四步完成高画质本地精修
               </h2>
               <p className="mt-2 text-[15.5px] leading-relaxed text-[#555555]">
-                大模型负责语义判断，本地 Rust + ONNX 负责像素执行，兼顾智能洞察、隐私安全与原生性能。
+                云端大模型负责看懂摄影意图，本地桌面引擎负责精准执行，兼顾智能审片、数据隐私与原生性能。
               </p>
             </div>
             <button
@@ -521,16 +518,16 @@ export default function App() {
                   隐私零妥协：原始照片永不上传云端
                 </div>
                 <p className="mt-0.5 text-[13px] leading-relaxed text-[#555555]">
-                  AI 审片仅上传 1280px 压缩预览图与直方图摘要；最终导出时在本地回溯原始图像做全分辨率并行渲染，完整保留机身镜头 EXIF 与 ICC 色彩配置。
+                  AI 审片仅上传轻量压缩预览图与基本亮度信息；最终导出时在本机对原始高清图像做全分辨率渲染，完整保留机身 EXIF 与 ICC 色彩配置。
                 </p>
               </div>
             </div>
             <div className="grid shrink-0 grid-cols-2 gap-2 text-[11.5px] font-medium text-[#333333] sm:flex">
               <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1.5 ring-1 ring-[#E2E2DF]">
-                <Cpu className="h-3.5 w-3.5" /> 4× ONNX + CoreML
+                <Cpu className="h-3.5 w-3.5" /> 本地硬件加速
               </span>
               <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1.5 ring-1 ring-[#E2E2DF]">
-                <Layers className="h-3.5 w-3.5" /> 线性光 + moxcms ICC
+                <Layers className="h-3.5 w-3.5" /> 广色域 ICC 管理
               </span>
               <span className="inline-flex items-center gap-1 rounded-md bg-white px-2.5 py-1.5 ring-1 ring-[#E2E2DF]">
                 <Scan className="h-3.5 w-3.5" /> JPEG · PNG · WebP · TIFF
@@ -656,7 +653,7 @@ export default function App() {
                     macOS 首次打开若提示「无法验证开发者」或「已损坏」
                   </div>
                   <p className="mt-0.5 text-[12.5px] text-[#666666]">
-                    开源构建未配置 Apple 付费公证签名，拖入「应用程序」后在终端执行一次以下命令即可正常打开：
+                    当前安装包暂未配置 Apple 商店公证签名，拖入「应用程序」后在终端执行一次以下命令即可正常打开：
                   </p>
                 </div>
                 <div className="flex items-center gap-2 rounded-lg border border-[#E6E6E4] bg-[#F7F7F5] px-3.5 py-2">
@@ -693,12 +690,9 @@ export default function App() {
           <div className="flex items-center gap-2 text-[#111111]">
             <img src="./logo.png" alt="Okrome" className="h-5 w-5 shrink-0 object-contain" />
             <span className="font-semibold">Okrome</span>
-            <span className="text-[#888888]">· Built with Tauri v2, Rust &amp; Local ONNX</span>
+            <span className="text-[#888888]">· Desktop AI Darkroom &amp; Color Lab</span>
           </div>
           <div className="flex items-center gap-5">
-            <a href={HOMEPAGE_REPO_URL} target="_blank" rel="noreferrer" className="hover:text-[#111111]">
-              官网仓库
-            </a>
             <a href={RELEASES_URL} target="_blank" rel="noreferrer" className="hover:text-[#111111]">
               版本发布
             </a>

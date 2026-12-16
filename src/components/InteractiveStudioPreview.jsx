@@ -413,12 +413,12 @@ export default function InteractiveStudioPreview() {
           </span>
         </div>
 
-        {/* Right: SAM 2.1 pill, Theme, Settings, Export */}
+        {/* Right: Smart Selection pill, Theme, Settings, Export */}
         <div className="flex items-center gap-1.5">
           <span className="hidden items-center gap-1.5 rounded-full border border-[#E4E4E0] bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#444444] sm:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#111111]" />
             <Cpu className="h-3 w-3 opacity-70" />
-            <span>SAM 2.1</span>
+            <span>智能选区</span>
           </span>
           <span className="hidden h-6 w-6 items-center justify-center rounded-[6px] text-[#666666] sm:inline-flex">
             <Moon className="h-3.5 w-3.5" />
@@ -694,7 +694,7 @@ export default function InteractiveStudioPreview() {
                   <Palette className="h-3 w-3 text-[#111111]" />
                   <span>色彩科学引擎</span>
                 </span>
-                <span className="text-[9px] text-[#888888]">Oklab · AgX · 3×3</span>
+                <span className="text-[9px] text-[#888888]">线性光 · 广色域</span>
               </div>
 
               <div className="grid grid-cols-3 gap-1">
@@ -924,7 +924,7 @@ export default function InteractiveStudioPreview() {
                   </div>
                   <div>
                     <div className="mb-0.5 flex justify-between text-[10px]">
-                      <span className="text-[#555555]">减色密度（Oklab）</span>
+                      <span className="text-[#555555]">减色密度（感知色度）</span>
                       <span className="tabular-nums font-medium text-[#111111]">
                         {manualDensity > 0 ? '+' : ''}
                         {Math.round(manualDensity)}

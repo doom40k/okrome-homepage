@@ -16,7 +16,7 @@ export const FALLBACK_RELEASE = {
       fileName: 'okrome_0.1.2_aarch64.dmg',
       sizeText: '13.2 MB',
       url: `${REPO_URL}/releases/download/v0.1.2/okrome_0.1.2_aarch64.dmg`,
-      note: '原生 arm64 构建，支持 CoreML 硬件加速',
+      note: '原生 arm64 构建，支持本地硬件加速',
     },
     {
       id: 'macos-x64',
