@@ -320,6 +320,42 @@ export default function App() {
             <p className="mt-3.5 text-[12.5px] text-[#777777]">
               最新版本 {release.version}（{release.publishedAt}）· 原图零上传 · 支持 DeepSeek / Gemini / Claude / 本地 Ollama
             </p>
+
+            {/* Notion-style Code Block for macOS Gatekeeper Tip */}
+            <div className="mt-5 rounded-xl border border-[#E6E6E4] bg-[#F7F7F5] px-4 py-3.5 text-left sm:px-5">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold text-[#111111]">
+                    macOS 首次打开若提示「无法验证开发者」或「已损坏」
+                  </div>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-[#666666]">
+                    当前安装包暂未配置 Apple 商店公证签名，拖入「应用程序」后在终端执行一次以下命令即可正常打开：
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center justify-between gap-2 rounded-lg border border-[#E2E2DF] bg-white px-3 py-2">
+                  <code className="overflow-x-auto font-mono text-[12px] whitespace-nowrap text-[#111111]">
+                    {xattrCommand}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={handleCopyXattr}
+                    className="inline-flex shrink-0 items-center gap-1 rounded border border-[#DCDCD8] bg-[#F7F7F5] px-2 py-0.5 text-[11px] font-medium text-[#333333] transition hover:border-[#111111] hover:bg-white"
+                  >
+                    {copiedCmd ? (
+                      <>
+                        <Check className="h-3 w-3" />
+                        <span>已复制</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>复制</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Spacious 1320px Interactive Product Showcase */}
@@ -643,42 +679,6 @@ export default function App() {
                   </a>
                 );
               })}
-            </div>
-
-            {/* Notion-style Code Block for macOS Gatekeeper Tip */}
-            <div className="mt-6 rounded-xl border border-[#E2E2DF] bg-white p-5">
-              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-                <div>
-                  <div className="text-[13.5px] font-semibold text-[#111111]">
-                    macOS 首次打开若提示「无法验证开发者」或「已损坏」
-                  </div>
-                  <p className="mt-0.5 text-[12.5px] text-[#666666]">
-                    当前安装包暂未配置 Apple 商店公证签名，拖入「应用程序」后在终端执行一次以下命令即可正常打开：
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 rounded-lg border border-[#E6E6E4] bg-[#F7F7F5] px-3.5 py-2">
-                  <code className="font-mono text-[12px] text-[#111111]">
-                    {xattrCommand}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleCopyXattr}
-                    className="inline-flex items-center gap-1 rounded border border-[#DCDCD8] bg-white px-2 py-0.5 text-[11px] font-medium text-[#333333] transition hover:border-[#111111]"
-                  >
-                    {copiedCmd ? (
-                      <>
-                        <Check className="h-3 w-3" />
-                        <span>已复制</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>复制</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
             </div>
           </div>
         </section>
