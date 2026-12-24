@@ -4,18 +4,18 @@ export const RELEASES_URL = `${REPO_URL}/releases`;
 export const HOMEPAGE_REPO_URL = 'https://github.com/doom40k/okrome-homepage';
 
 export const FALLBACK_RELEASE = {
-  version: 'v0.1.3',
-  publishedAt: '2026-12-17',
-  releaseUrl: `${REPO_URL}/releases/tag/v0.1.3`,
+  version: 'v0.2.0',
+  publishedAt: '2026-12-24',
+  releaseUrl: `${REPO_URL}/releases/tag/v0.2.0`,
   assets: [
     {
       id: 'macos-arm64',
       os: 'macOS',
       arch: 'Apple Silicon',
       ext: '.dmg',
-      fileName: 'okrome_0.1.3_aarch64.dmg',
-      sizeText: '13.2 MB',
-      url: `${REPO_URL}/releases/download/v0.1.3/okrome_0.1.3_aarch64.dmg`,
+      fileName: 'okrome_0.2.0_aarch64.dmg',
+      sizeText: '13.4 MB',
+      url: `${REPO_URL}/releases/download/v0.2.0/okrome_0.2.0_aarch64.dmg`,
       note: '原生 arm64 构建，支持本地硬件加速',
     },
     {
@@ -23,9 +23,9 @@ export const FALLBACK_RELEASE = {
       os: 'macOS',
       arch: 'Intel 处理器',
       ext: '.dmg',
-      fileName: 'okrome_0.1.3_x64.dmg',
-      sizeText: '14.6 MB',
-      url: `${REPO_URL}/releases/download/v0.1.3/okrome_0.1.3_x64.dmg`,
+      fileName: 'okrome_0.2.0_x64.dmg',
+      sizeText: '14.8 MB',
+      url: `${REPO_URL}/releases/download/v0.2.0/okrome_0.2.0_x64.dmg`,
       note: '兼容 x86_64 Mac 机型',
     },
     {
@@ -33,9 +33,9 @@ export const FALLBACK_RELEASE = {
       os: 'Windows',
       arch: 'Windows 10 / 11 (64-bit)',
       ext: '.exe',
-      fileName: 'okrome_0.1.3_x64-setup.exe',
-      sizeText: '8.5 MB',
-      url: `${REPO_URL}/releases/download/v0.1.3/okrome_0.1.3_x64-setup.exe`,
+      fileName: 'okrome_0.2.0_x64-setup.exe',
+      sizeText: '8.7 MB',
+      url: `${REPO_URL}/releases/download/v0.2.0/okrome_0.2.0_x64-setup.exe`,
       note: 'NSIS 安装向导（推荐）',
     },
     {
@@ -43,9 +43,9 @@ export const FALLBACK_RELEASE = {
       os: 'Windows',
       arch: 'Windows 10 / 11 (64-bit)',
       ext: '.msi',
-      fileName: 'okrome_0.1.3_x64_en-US.msi',
-      sizeText: '12.0 MB',
-      url: `${REPO_URL}/releases/download/v0.1.3/okrome_0.1.3_x64_en-US.msi`,
+      fileName: 'okrome_0.2.0_x64_en-US.msi',
+      sizeText: '12.2 MB',
+      url: `${REPO_URL}/releases/download/v0.2.0/okrome_0.2.0_x64_en-US.msi`,
       note: '标准 MSI 企业安装包',
     },
   ],

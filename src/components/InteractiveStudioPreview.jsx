@@ -10,11 +10,13 @@ import {
   FolderUp,
   Layers,
   Maximize2,
+  MessageSquare,
   Moon,
   Palette,
   RotateCcw,
   Scan,
   Settings,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   ZoomIn,
@@ -116,7 +118,7 @@ const COLOR_PROFILES = [
 
 export default function InteractiveStudioPreview() {
   const [items, setItems] = useState(INITIAL_ITEMS);
-  const [inspectorTab, setInspectorTab] = useState('ai'); // 'ai' | 'manual'
+  const [inspectorTab, setInspectorTab] = useState('agent'); // 'agent' | 'ai' | 'manual'
   const [compareMode, setCompareMode] = useState('split'); // 'split' | 'edited' | 'original'
   const [profileId, setProfileId] = useState('hncs');
   const [profileStrength, setProfileStrength] = useState(0.7);
@@ -124,6 +126,64 @@ export default function InteractiveStudioPreview() {
   const [zoom, setZoom] = useState(1);
   const [hoveredMaskId, setHoveredMaskId] = useState(null);
   const [peekOriginal, setPeekOriginal] = useState(false);
+
+  // Interactive Agent Demo conversation state
+  const [demoTurns, setDemoTurns] = useState([
+    {
+      id: 'demo-1',
+      prompt: '把古亭主体再提亮一点，天空保持通透不要发灰',
+      reply: '已更新「古亭主体暗部层次提亮」（阴影 +26）并启用「天空高光保护」，512px 自检高光溢出 0.0%。',
+      actions: ['局部 · 主体（阴影 +26）', '局部 · 天空（高光 -24）'],
+      regionId: 'pavilion_subject',
+    },
+  ]);
+
+  const applyDemoPrompt = (preset) => {
+    if (preset === 'sky') {
+      setItems((prev) =>
+        prev.map((it) =>
+          it.id === 'sky_protect' ? { ...it, enabled: true, strength: 1.3 } : it,
+        ),
+      );
+      setDemoTurns((prev) => [
+        ...prev.slice(-1),
+        {
+          id: `demo-${Date.now()}`,
+          prompt: '天空再压一点层次，让云层更立体',
+          reply: '已将「天空高光保护与空气通透」强度提升至 130%，前景古亭亮度保持不变。',
+          actions: ['局部 · 天空（强度 130%）'],
+          regionId: 'sky_protect',
+        },
+      ]);
+    } else if (preset === 'leica') {
+      setProfileId('leica');
+      setProfileStrength(0.85);
+      setDemoTurns((prev) => [
+        ...prev.slice(-1),
+        {
+          id: `demo-${Date.now()}`,
+          prompt: '切换为莱卡德味，增强明暗厚重感',
+          reply: '已切换内置色彩科学引擎为「莱卡德味（85%）」，并保留现有 3 个调色图层。',
+          actions: ['色彩科学：莱卡德味 85%'],
+          regionId: null,
+        },
+      ]);
+    } else if (preset === 'reset') {
+      setItems(INITIAL_ITEMS);
+      setProfileId('hncs');
+      setProfileStrength(0.7);
+      setDemoTurns((prev) => [
+        ...prev.slice(-1),
+        {
+          id: `demo-${Date.now()}`,
+          prompt: '恢复哈苏自然均衡方案',
+          reply: '已恢复「哈苏自然（70%）」与默认推荐图层强度，所有调整均可一键撤销。',
+          actions: ['色彩科学：哈苏自然 70%'],
+          regionId: null,
+        },
+      ]);
+    }
+  };
 
   // Manual preview sliders when switching to 手动微调 tab
   const [manualExposure, setManualExposure] = useState(0);
@@ -628,7 +688,18 @@ export default function InteractiveStudioPreview() {
             </div>
 
             {/* Segmented Mode Tabs */}
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[7px] bg-[#EFEFED] p-0.5 text-[11px]">
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-[7px] bg-[#EFEFED] p-0.5 text-[10.5px]">
+              <button
+                type="button"
+                onClick={() => setInspectorTab('agent')}
+                className={`rounded-[5px] py-1 font-medium transition ${
+                  inspectorTab === 'agent'
+                    ? 'bg-white text-[#111111] shadow-2xs'
+                    : 'text-[#666666] hover:text-[#111111]'
+                }`}
+              >
+                AI 对话
+              </button>
               <button
                 type="button"
                 onClick={() => setInspectorTab('ai')}
@@ -638,7 +709,7 @@ export default function InteractiveStudioPreview() {
                     : 'text-[#666666] hover:text-[#111111]'
                 }`}
               >
-                AI 诊断清单 {enabledCount}/{items.length}
+                AI 诊断 {enabledCount}/{items.length}
               </button>
               <button
                 type="button"
@@ -759,7 +830,92 @@ export default function InteractiveStudioPreview() {
               </div>
             </div>
 
-            {inspectorTab === 'ai' ? (
+            {inspectorTab === 'agent' ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 rounded-xl border border-[#E6E6E4] bg-white px-2.5 py-2">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
+                  <div className="min-w-0">
+                    <div className="truncate text-[10px] font-semibold text-[#111111]">
+                      沙盒受控 · 仅编辑当前照片
+                    </div>
+                    <div className="truncate text-[9px] text-[#777777]">
+                      零磁盘写入 · 执行前越权过滤 · 一键撤销
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {demoTurns.map((turn) => (
+                    <div key={turn.id} className="space-y-1.5">
+                      <div className="flex justify-end">
+                        <div className="max-w-[88%] rounded-xl rounded-br-[4px] bg-[#111111] px-2.5 py-1.5 text-[10.5px] leading-snug text-white">
+                          {turn.prompt}
+                        </div>
+                      </div>
+                      <div className="space-y-1.5 rounded-xl rounded-bl-[4px] border border-[#E6E6E4] bg-white p-2.5 text-[10.5px]">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-semibold text-[#111111]">
+                            <MessageSquare className="h-2.5 w-2.5" />
+                            <span>已无损应用</span>
+                          </span>
+                          {turn.regionId && (
+                            <button
+                              type="button"
+                              onMouseEnter={() => setHoveredMaskId(turn.regionId)}
+                              onMouseLeave={() => setHoveredMaskId(null)}
+                              className="inline-flex items-center gap-0.5 rounded border border-[#E2E2DF] bg-[#F7F7F5] px-1.5 py-0.5 text-[9px] font-medium text-[#333333] hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                            >
+                              <Eye className="h-2.5 w-2.5" />
+                              <span>蒙版</span>
+                            </button>
+                          )}
+                        </div>
+                        <p className="leading-relaxed text-[#444444]">{turn.reply}</p>
+                        <div className="flex flex-wrap gap-1">
+                          {turn.actions.map((a) => (
+                            <span
+                              key={a}
+                              className="rounded bg-[#F7F7F5] px-1.5 py-[1px] text-[9px] text-[#555555]"
+                            >
+                              {a}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-xl border border-[#E6E6E4] bg-white p-2">
+                  <div className="mb-1.5 text-[9.5px] font-medium text-[#777777]">
+                    点选体验对话修图指令（实时联动左侧画布）：
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      onClick={() => applyDemoPrompt('sky')}
+                      className="rounded-full border border-[#E2E2DF] bg-[#F7F7F5] px-2 py-0.5 text-[9.5px] font-medium text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                    >
+                      天空层次再压一点
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyDemoPrompt('leica')}
+                      className="rounded-full border border-[#E2E2DF] bg-[#F7F7F5] px-2 py-0.5 text-[9.5px] font-medium text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                    >
+                      切换莱卡德味
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyDemoPrompt('reset')}
+                      className="rounded-full border border-[#E2E2DF] bg-[#F7F7F5] px-2 py-0.5 text-[9.5px] font-medium text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                    >
+                      恢复均衡方案
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : inspectorTab === 'ai' ? (
               <>
                 {/* AI Summary Card */}
                 <div className="rounded-xl border border-[#E6E6E4] bg-white p-2.5">
