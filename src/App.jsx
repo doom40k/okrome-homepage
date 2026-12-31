@@ -99,7 +99,10 @@ export default function App() {
       {/* Sticky Minimal Notion Top Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#E8E8E5] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-3 px-6 sm:px-10">
-          <a href="#top" className="flex shrink-0 items-center gap-2 text-[#111111]">
+          <a
+            href="#top"
+            className="flex shrink-0 items-center gap-2 text-[#111111] lg:w-[152px] xl:w-[322px]"
+          >
             <img
               src="./logo.png"
               alt="Okrome"
@@ -111,37 +114,37 @@ export default function App() {
             </span>
           </a>
 
-          <nav className="hidden items-center gap-7 text-[13.5px] font-medium text-[#555555] md:flex">
-            <a href="#audience" className="transition hover:text-[#111111]">
+          <nav className="hidden shrink-0 grid-cols-5 items-center text-center text-[13.5px] font-medium text-[#555555] lg:grid lg:w-[446px] xl:w-[500px]">
+            <a href="#audience" className="whitespace-nowrap transition hover:text-[#111111]">
               {t.nav.audience}
             </a>
-            <a href="#capabilities" className="transition hover:text-[#111111]">
+            <a href="#capabilities" className="whitespace-nowrap transition hover:text-[#111111]">
               {t.nav.capabilities}
             </a>
-            <a href="#algorithms" className="transition hover:text-[#111111]">
+            <a href="#algorithms" className="whitespace-nowrap transition hover:text-[#111111]">
               {t.nav.algorithms}
             </a>
-            <a href="#architecture" className="transition hover:text-[#111111]">
+            <a href="#architecture" className="whitespace-nowrap transition hover:text-[#111111]">
               {t.nav.architecture}
             </a>
-            <a href="#download" className="transition hover:text-[#111111]">
+            <a href="#download" className="whitespace-nowrap transition hover:text-[#111111]">
               {t.nav.download}
             </a>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-2 sm:w-[322px]">
             {/* Top Language Switcher (中文 / EN) */}
             <div
               role="group"
               aria-label={t.nav.langSwitchAria}
-              className="inline-flex h-8 items-center rounded-md border border-[#E2E2DF] bg-[#F7F7F5] p-0.5 text-[12px]"
+              className="inline-flex h-8 shrink-0 items-center rounded-md border border-[#E2E2DF] bg-[#F7F7F5] p-0.5 text-[12px]"
             >
-              <Globe className="mr-1 ml-1.5 hidden h-3.5 w-3.5 text-[#777777] sm:inline-block" />
+              <Globe className="mr-1 ml-1.5 hidden h-3.5 w-3.5 shrink-0 text-[#777777] sm:inline-block" />
               <button
                 type="button"
                 onClick={() => setLang('zh')}
                 aria-pressed={lang === 'zh'}
-                className={`h-full rounded-[4px] px-2 font-medium transition ${
+                className={`h-full w-11 cursor-pointer rounded-[4px] text-center font-medium transition ${
                   lang === 'zh'
                     ? 'bg-white text-[#111111] shadow-2xs'
                     : 'text-[#666666] hover:text-[#111111]'
@@ -153,7 +156,7 @@ export default function App() {
                 type="button"
                 onClick={() => setLang('en')}
                 aria-pressed={lang === 'en'}
-                className={`h-full rounded-[4px] px-2 font-medium transition ${
+                className={`h-full w-11 cursor-pointer rounded-[4px] text-center font-medium transition ${
                   lang === 'en'
                     ? 'bg-white text-[#111111] shadow-2xs'
                     : 'text-[#666666] hover:text-[#111111]'
@@ -167,16 +170,16 @@ export default function App() {
               href={RELEASES_URL}
               target="_blank"
               rel="noreferrer"
-              className="hidden h-8 items-center gap-1 rounded-md border border-[#E2E2DF] bg-white px-3 text-[12.5px] font-medium text-[#333333] transition hover:border-[#111111] hover:text-[#111111] sm:inline-flex"
+              className="hidden h-8 w-[90px] shrink-0 items-center justify-center gap-1 rounded-md border border-[#E2E2DF] bg-white text-[12.5px] font-medium whitespace-nowrap text-[#333333] transition hover:border-[#111111] hover:text-[#111111] sm:inline-flex"
             >
               <span>{t.nav.releases}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
             </a>
             <a
               href="#download"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#111111] px-3.5 text-[12.5px] font-medium text-white transition hover:bg-[#2b2b2b]"
+              className="inline-flex h-8 w-[104px] shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#111111] text-[12.5px] font-medium whitespace-nowrap text-white transition hover:bg-[#2b2b2b]"
             >
-              <ArrowDownToLine className="h-3.5 w-3.5" />
+              <ArrowDownToLine className="h-3.5 w-3.5 shrink-0" />
               <span>{t.nav.downloadCta}</span>
             </a>
           </div>
