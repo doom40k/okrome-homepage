@@ -22,37 +22,26 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { TRANSLATIONS } from '../i18n/translations.js';
 
 const INITIAL_ITEMS = [
   {
     id: 'global_tone',
-    title: '全局影调与通透度平衡',
     scope: 'global',
-    regionLabel: '全局',
-    category: '色阶动态',
-    chips: ['曝光 +0.05 EV', '高光 -18', '白场 +10', '黑场 -6'],
     enabled: true,
     strength: 1.0,
     recommended: true,
   },
   {
     id: 'pavilion_subject',
-    title: '古亭主体暗部层次提亮',
     scope: 'region',
-    regionLabel: '局部 · 主体',
-    category: '光影氛围',
-    chips: ['阴影 +26', '清晰度 +16', '减色密度 +18'],
     enabled: true,
     strength: 1.0,
     recommended: true,
   },
   {
     id: 'sky_protect',
-    title: '天空高光保护与空气通透',
     scope: 'region',
-    regionLabel: '局部 · 天空',
-    category: '天空层次',
-    chips: ['高光 -24', '自然饱和 +14', '色温 -12'],
     enabled: true,
     strength: 0.85,
     recommended: true,
@@ -62,8 +51,6 @@ const INITIAL_ITEMS = [
 const COLOR_PROFILES = [
   {
     id: 'none',
-    label: '标准直出',
-    badge: 'sRGB',
     swatches: ['#555555', '#999999', '#E5E5E5'],
     contrast: 1.0,
     brightness: 1.0,
@@ -71,8 +58,6 @@ const COLOR_PROFILES = [
   },
   {
     id: 'hncs',
-    label: '哈苏自然',
-    badge: '推荐',
     swatches: ['#2E2E2E', '#757575', '#DFDFDD'],
     contrast: 1.06,
     brightness: 1.02,
@@ -80,8 +65,6 @@ const COLOR_PROFILES = [
   },
   {
     id: 'cc',
-    label: '富士经典正片',
-    badge: 'CC',
     swatches: ['#1F1F1F', '#5C5C5C', '#D4D4D0'],
     contrast: 1.1,
     brightness: 0.99,
@@ -89,8 +72,6 @@ const COLOR_PROFILES = [
   },
   {
     id: 'portra',
-    label: '柯达 Portra',
-    badge: '400',
     swatches: ['#484848', '#8D8D8D', '#F0F0EC'],
     contrast: 1.02,
     brightness: 1.04,
@@ -98,8 +79,6 @@ const COLOR_PROFILES = [
   },
   {
     id: 'cine',
-    label: '电影青橙',
-    badge: '2383',
     swatches: ['#171717', '#555555', '#CFCFCC'],
     contrast: 1.12,
     brightness: 0.98,
@@ -107,8 +86,6 @@ const COLOR_PROFILES = [
   },
   {
     id: 'leica',
-    label: '莱卡德味',
-    badge: 'Look',
     swatches: ['#111111', '#444444', '#C4C4C0'],
     contrast: 1.16,
     brightness: 0.97,
@@ -116,7 +93,8 @@ const COLOR_PROFILES = [
   },
 ];
 
-export default function InteractiveStudioPreview() {
+export default function InteractiveStudioPreview({ copy }) {
+  const t = copy || TRANSLATIONS.zh.preview;
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [inspectorTab, setInspectorTab] = useState('agent'); // 'agent' | 'ai' | 'manual'
   const [compareMode, setCompareMode] = useState('split'); // 'split' | 'edited' | 'original'
@@ -127,13 +105,11 @@ export default function InteractiveStudioPreview() {
   const [hoveredMaskId, setHoveredMaskId] = useState(null);
   const [peekOriginal, setPeekOriginal] = useState(false);
 
-  // Interactive Agent Demo conversation state
+  // Interactive Agent Demo conversation state (language-independent turn keys)
   const [demoTurns, setDemoTurns] = useState([
     {
       id: 'demo-1',
-      prompt: '把古亭主体再提亮一点，天空保持通透不要发灰',
-      reply: '已更新「古亭主体暗部层次提亮」（阴影 +26）并启用「天空高光保护」，512px 自检高光溢出 0.0%。',
-      actions: ['局部 · 主体（阴影 +26）', '局部 · 天空（高光 -24）'],
+      turnKey: 'initial',
       regionId: 'pavilion_subject',
     },
   ]);
@@ -149,9 +125,7 @@ export default function InteractiveStudioPreview() {
         ...prev.slice(-1),
         {
           id: `demo-${Date.now()}`,
-          prompt: '天空再压一点层次，让云层更立体',
-          reply: '已将「天空高光保护与空气通透」强度提升至 130%，前景古亭亮度保持不变。',
-          actions: ['局部 · 天空（强度 130%）'],
+          turnKey: 'sky',
           regionId: 'sky_protect',
         },
       ]);
@@ -162,9 +136,7 @@ export default function InteractiveStudioPreview() {
         ...prev.slice(-1),
         {
           id: `demo-${Date.now()}`,
-          prompt: '切换为莱卡德味，增强明暗厚重感',
-          reply: '已切换内置色彩科学引擎为「莱卡德味（85%）」，并保留现有 3 个调色图层。',
-          actions: ['色彩科学：莱卡德味 85%'],
+          turnKey: 'leica',
           regionId: null,
         },
       ]);
@@ -176,16 +148,14 @@ export default function InteractiveStudioPreview() {
         ...prev.slice(-1),
         {
           id: `demo-${Date.now()}`,
-          prompt: '恢复哈苏自然均衡方案',
-          reply: '已恢复「哈苏自然（70%）」与默认推荐图层强度，所有调整均可一键撤销。',
-          actions: ['色彩科学：哈苏自然 70%'],
+          turnKey: 'reset',
           regionId: null,
         },
       ]);
     }
   };
 
-  // Manual preview sliders when switching to 手动微调 tab
+  // Manual preview sliders when switching to Manual tab
   const [manualExposure, setManualExposure] = useState(0);
   const [manualContrast, setManualContrast] = useState(0);
   const [manualDensity, setManualDensity] = useState(20);
@@ -298,7 +268,7 @@ export default function InteractiveStudioPreview() {
     };
   }, [globalPower, subjectPower, skyPower]);
 
-  // Classical garden pavilion + stone arch bridge lakeside composition matching user screenshot
+  // Classical garden pavilion + stone arch bridge lakeside composition
   const renderLandscape = (isEdited) => {
     const skyTop = isEdited && skyPower > 0.05 ? '#8f98a0' : '#d5d8dc';
     const skyMid = isEdited && skyPower > 0.05 ? '#c6ccd2' : '#eceef0';
@@ -390,20 +360,25 @@ export default function InteractiveStudioPreview() {
         />
 
         {/* Classical Two-Tier Chinese Garden Pavilion (Right Hero Subject) */}
-        {/* Stone Platform & Balustrade */}
         <rect x="405" y="250" width="166" height="25" rx="2" fill={pavilionStone} />
         <rect x="402" y="246" width="172" height="5" fill="#d9dbde" />
-        {/* Lower Tier Columns & Hall */}
         <rect x="424" y="206" width="136" height="40" fill={pavilionBody} />
         {[438, 464, 492, 520, 544].map((x) => (
-          <line key={x} x1={x} y1="206" x2={x} y2="246" stroke={pavilionStone} strokeWidth="1.6" opacity="0.55" />
+          <line
+            key={x}
+            x1={x}
+            y1="206"
+            x2={x}
+            y2="246"
+            stroke={pavilionStone}
+            strokeWidth="1.6"
+            opacity="0.55"
+          />
         ))}
-        {/* Lower Upturned Eaves Roof */}
         <path
           d="M388 206 Q435 202 492 184 Q548 202 598 204 L574 212 L408 212 Z"
           fill={pavilionBody}
         />
-        {/* Upper Tier & Sweeping Gable Roof */}
         <rect x="444" y="166" width="96" height="24" fill={pavilionBody} />
         <path
           d="M412 168 Q452 162 492 132 Q532 162 574 166 L552 174 L430 174 Z"
@@ -459,7 +434,7 @@ export default function InteractiveStudioPreview() {
           </div>
           <span className="inline-flex h-6 items-center gap-1 rounded-[6px] border border-[#E2E2DF] bg-white px-2 text-[11px] font-medium text-[#222222]">
             <FolderOpen className="h-3 w-3 text-[#555555]" />
-            <span>打开照片</span>
+            <span>{t.openPhoto}</span>
           </span>
         </div>
 
@@ -478,7 +453,7 @@ export default function InteractiveStudioPreview() {
           <span className="hidden items-center gap-1.5 rounded-full border border-[#E4E4E0] bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#444444] sm:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#111111]" />
             <Cpu className="h-3 w-3 opacity-70" />
-            <span>智能选区</span>
+            <span>{t.smartMasking}</span>
           </span>
           <span className="hidden h-6 w-6 items-center justify-center rounded-[6px] text-[#666666] sm:inline-flex">
             <Moon className="h-3.5 w-3.5" />
@@ -491,7 +466,7 @@ export default function InteractiveStudioPreview() {
             className="inline-flex h-6 items-center gap-1 rounded-[6px] bg-[#111111] px-2.5 text-[11px] font-medium text-white transition hover:bg-[#2b2b2b]"
           >
             <Download className="h-3 w-3" />
-            <span>导出</span>
+            <span>{t.exportBtn}</span>
           </a>
         </div>
       </div>
@@ -572,34 +547,30 @@ export default function InteractiveStudioPreview() {
             {/* Top Corner Pills inside Photo */}
             {showingSplit && splitPos > 16 && (
               <span className="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-full bg-[#111111]/65 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-                原图
+                {t.originalBadge}
               </span>
             )}
             {showingSplit && splitPos < 84 && (
               <span className="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-full bg-[#111111]/90 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-                优化预览
+                {t.editedBadge}
               </span>
             )}
             {peekOriginal && (
               <span className="pointer-events-none absolute top-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#111111]/85 px-2.5 py-0.5 text-[10px] font-medium text-white">
-                原图对比中
+                {t.comparingOriginal}
               </span>
             )}
           </div>
 
-          {/* Floating Bottom Canvas HUD (Exact match to real app) */}
+          {/* Floating Bottom Canvas HUD */}
           <div className="absolute bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#DCDCD8] bg-white/92 px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.1)] backdrop-blur-md">
             <div className="flex items-center rounded-full bg-[#F2F2EF] p-0.5 text-[10.5px]">
-              {[
-                { id: 'split', label: '分屏对比' },
-                { id: 'edited', label: '优化后' },
-                { id: 'original', label: '原图' },
-              ].map((tab) => (
+              {t.compareModes.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setCompareMode(tab.id)}
-                  className={`rounded-full px-2 py-0.5 font-medium transition ${
+                  className={`rounded-full px-2 py-0.5 font-medium whitespace-nowrap transition ${
                     compareMode === tab.id
                       ? 'bg-white text-[#111111] shadow-2xs'
                       : 'text-[#666666] hover:text-[#111111]'
@@ -615,7 +586,7 @@ export default function InteractiveStudioPreview() {
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.15).toFixed(2))))}
-              aria-label="缩小"
+              aria-label={t.zoomOutAria}
               className="flex h-6 w-6 items-center justify-center rounded-full text-[#555555] hover:bg-[#F2F2EF] hover:text-[#111111]"
             >
               <ZoomOut className="h-3 w-3" />
@@ -630,7 +601,7 @@ export default function InteractiveStudioPreview() {
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(1.3, Number((z + 0.15).toFixed(2))))}
-              aria-label="放大"
+              aria-label={t.zoomInAria}
               className="flex h-6 w-6 items-center justify-center rounded-full text-[#555555] hover:bg-[#F2F2EF] hover:text-[#111111]"
             >
               <ZoomIn className="h-3 w-3" />
@@ -638,7 +609,7 @@ export default function InteractiveStudioPreview() {
             <button
               type="button"
               onClick={() => setZoom((z) => (z === 1 ? 1.15 : 1))}
-              aria-label="切换缩放"
+              aria-label={t.toggleZoomAria}
               className="hidden h-6 w-6 items-center justify-center rounded-full text-[#555555] hover:bg-[#F2F2EF] hover:text-[#111111] sm:flex"
             >
               <Maximize2 className="h-3 w-3" />
@@ -658,33 +629,33 @@ export default function InteractiveStudioPreview() {
               }`}
             >
               <Eye className="h-3 w-3" />
-              <span>按住看原图</span>
+              <span>{t.holdOriginal}</span>
             </button>
           </div>
         </div>
 
-        {/* Right: Darkroom Inspector Sidebar (Exact match to real app structure) */}
+        {/* Right: Darkroom Inspector Sidebar */}
         <div className="flex flex-col justify-between bg-[#FBFBFA]">
           {/* Inspector Top Controls */}
           <div className="border-b border-[#E8E8E5] px-3.5 pt-3 pb-2.5">
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#111111]">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-[#111111]" />
-                <span>暗房精修面板</span>
+                <span>{t.inspectorTitle}</span>
               </div>
               <span className="tabular-nums rounded-full border border-[#E6E6E4] bg-white px-2 py-0.5 text-[9.5px] font-medium text-[#555555]">
-                已启用 {enabledCount}/{items.length}
+                {t.activeCount(enabledCount, items.length)}
               </span>
             </div>
 
             <div className="mb-2 flex h-7 items-center justify-between rounded-[7px] border border-[#E4E4E0] bg-white px-2.5 text-[11px] font-medium text-[#222222]">
-              <span className="truncate">OpenAI / 兼容接口 · deepseek-flash</span>
+              <span className="truncate">{t.providerLabel}</span>
               <ChevronsUpDown className="h-3 w-3 shrink-0 text-[#888888]" />
             </div>
 
             <div className="flex h-7 w-full items-center justify-center gap-1.5 rounded-[7px] bg-[#111111] text-[11.5px] font-medium text-white">
               <Sparkles className="h-3 w-3" />
-              <span>重新 AI 审片</span>
+              <span>{t.rerunAi}</span>
             </div>
 
             {/* Segmented Mode Tabs */}
@@ -698,7 +669,7 @@ export default function InteractiveStudioPreview() {
                     : 'text-[#666666] hover:text-[#111111]'
                 }`}
               >
-                AI 对话
+                {t.tabs.agent}
               </button>
               <button
                 type="button"
@@ -709,7 +680,7 @@ export default function InteractiveStudioPreview() {
                     : 'text-[#666666] hover:text-[#111111]'
                 }`}
               >
-                AI 诊断 {enabledCount}/{items.length}
+                {t.tabs.ai(enabledCount, items.length)}
               </button>
               <button
                 type="button"
@@ -720,7 +691,7 @@ export default function InteractiveStudioPreview() {
                     : 'text-[#666666] hover:text-[#111111]'
                 }`}
               >
-                手动微调
+                {t.tabs.manual}
               </button>
             </div>
           </div>
@@ -731,9 +702,9 @@ export default function InteractiveStudioPreview() {
             <div className="rounded-xl border border-[#E6E6E4] bg-white p-2.5">
               <div className="mb-1 flex items-center justify-between text-[10px]">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-[#333333]">直方图</span>
+                  <span className="font-semibold text-[#333333]">{t.histogram.title}</span>
                   <span className="rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-medium text-[#111111]">
-                    实时
+                    {t.histogram.live}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -752,9 +723,9 @@ export default function InteractiveStudioPreview() {
                 />
               </svg>
               <div className="tabular-nums mt-1 flex justify-between text-[9px] text-[#888888]">
-                <span>暗部 P5 · 16</span>
-                <span>中位 · 172</span>
-                <span>亮部 P99 · 235</span>
+                <span>{t.histogram.shadows}</span>
+                <span>{t.histogram.mid}</span>
+                <span>{t.histogram.highlights}</span>
               </div>
             </div>
 
@@ -763,14 +734,15 @@ export default function InteractiveStudioPreview() {
               <div className="mb-1.5 flex items-center justify-between text-[10px]">
                 <span className="inline-flex items-center gap-1 font-semibold text-[#333333]">
                   <Palette className="h-3 w-3 text-[#111111]" />
-                  <span>色彩科学引擎</span>
+                  <span>{t.colorScience.title}</span>
                 </span>
-                <span className="text-[9px] text-[#888888]">线性光 · 广色域</span>
+                <span className="text-[9px] text-[#888888]">{t.colorScience.tag}</span>
               </div>
 
               <div className="grid grid-cols-3 gap-1">
                 {COLOR_PROFILES.map((prof) => {
                   const active = prof.id === profileId;
+                  const meta = t.colorScience.profiles[prof.id];
                   return (
                     <button
                       key={prof.id}
@@ -793,11 +765,11 @@ export default function InteractiveStudioPreview() {
                             active ? 'text-white/75' : 'text-[#888888]'
                           }`}
                         >
-                          {prof.badge}
+                          {meta.badge}
                         </span>
                       </div>
                       <span className="mt-1 w-full truncate text-[9.5px] font-medium">
-                        {prof.label}
+                        {meta.label}
                       </span>
                     </button>
                   );
@@ -807,7 +779,7 @@ export default function InteractiveStudioPreview() {
               {profileId !== 'none' && (
                 <div className="mt-2 border-t border-[#EFEFED] pt-1.5">
                   <div className="mb-0.5 flex items-center justify-between text-[9.5px]">
-                    <span className="text-[#777777]">色彩科学强度</span>
+                    <span className="text-[#777777]">{t.colorScience.strength}</span>
                     <span className="tabular-nums font-medium text-[#111111]">
                       {Math.round(profileStrength * 100)}%
                     </span>
@@ -826,7 +798,7 @@ export default function InteractiveStudioPreview() {
 
               <div className="mt-2 flex items-center justify-center gap-1 rounded-[6px] border border-dashed border-[#D6D6D2] py-1 text-[9.5px] font-medium text-[#666666]">
                 <FolderUp className="h-2.5 w-2.5" />
-                <span>导入外部 3D LUT（.cube）</span>
+                <span>{t.colorScience.importLut}</span>
               </div>
             </div>
 
@@ -836,59 +808,62 @@ export default function InteractiveStudioPreview() {
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#111111]" />
                   <div className="min-w-0">
                     <div className="truncate text-[10px] font-semibold text-[#111111]">
-                      沙盒受控 · 仅编辑当前照片
+                      {t.agentTab.sandboxTitle}
                     </div>
                     <div className="truncate text-[9px] text-[#777777]">
-                      零磁盘写入 · 执行前越权过滤 · 一键撤销
+                      {t.agentTab.sandboxSub}
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  {demoTurns.map((turn) => (
-                    <div key={turn.id} className="space-y-1.5">
-                      <div className="flex justify-end">
-                        <div className="max-w-[88%] rounded-xl rounded-br-[4px] bg-[#111111] px-2.5 py-1.5 text-[10.5px] leading-snug text-white">
-                          {turn.prompt}
+                  {demoTurns.map((turn) => {
+                    const turnCopy = t.agentTab.turns[turn.turnKey] || t.agentTab.turns.initial;
+                    return (
+                      <div key={turn.id} className="space-y-1.5">
+                        <div className="flex justify-end">
+                          <div className="max-w-[88%] rounded-xl rounded-br-[4px] bg-[#111111] px-2.5 py-1.5 text-[10.5px] leading-snug text-white">
+                            {turnCopy.prompt}
+                          </div>
                         </div>
-                      </div>
-                      <div className="space-y-1.5 rounded-xl rounded-bl-[4px] border border-[#E6E6E4] bg-white p-2.5 text-[10.5px]">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-semibold text-[#111111]">
-                            <MessageSquare className="h-2.5 w-2.5" />
-                            <span>已无损应用</span>
-                          </span>
-                          {turn.regionId && (
-                            <button
-                              type="button"
-                              onMouseEnter={() => setHoveredMaskId(turn.regionId)}
-                              onMouseLeave={() => setHoveredMaskId(null)}
-                              className="inline-flex items-center gap-0.5 rounded border border-[#E2E2DF] bg-[#F7F7F5] px-1.5 py-0.5 text-[9px] font-medium text-[#333333] hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-                            >
-                              <Eye className="h-2.5 w-2.5" />
-                              <span>蒙版</span>
-                            </button>
-                          )}
-                        </div>
-                        <p className="leading-relaxed text-[#444444]">{turn.reply}</p>
-                        <div className="flex flex-wrap gap-1">
-                          {turn.actions.map((a) => (
-                            <span
-                              key={a}
-                              className="rounded bg-[#F7F7F5] px-1.5 py-[1px] text-[9px] text-[#555555]"
-                            >
-                              {a}
+                        <div className="space-y-1.5 rounded-xl rounded-bl-[4px] border border-[#E6E6E4] bg-white p-2.5 text-[10.5px]">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-semibold text-[#111111]">
+                              <MessageSquare className="h-2.5 w-2.5" />
+                              <span>{t.agentTab.appliedBadge}</span>
                             </span>
-                          ))}
+                            {turn.regionId && (
+                              <button
+                                type="button"
+                                onMouseEnter={() => setHoveredMaskId(turn.regionId)}
+                                onMouseLeave={() => setHoveredMaskId(null)}
+                                className="inline-flex items-center gap-0.5 rounded border border-[#E2E2DF] bg-[#F7F7F5] px-1.5 py-0.5 text-[9px] font-medium text-[#333333] hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                              >
+                                <Eye className="h-2.5 w-2.5" />
+                                <span>{t.agentTab.maskBtn}</span>
+                              </button>
+                            )}
+                          </div>
+                          <p className="leading-relaxed text-[#444444]">{turnCopy.reply}</p>
+                          <div className="flex flex-wrap gap-1">
+                            {turnCopy.actions.map((a) => (
+                              <span
+                                key={a}
+                                className="rounded bg-[#F7F7F5] px-1.5 py-[1px] text-[9px] text-[#555555]"
+                              >
+                                {a}
+                              </span>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="rounded-xl border border-[#E6E6E4] bg-white p-2">
                   <div className="mb-1.5 text-[9.5px] font-medium text-[#777777]">
-                    点选体验对话修图指令（实时联动左侧画布）：
+                    {t.agentTab.promptHint}
                   </div>
                   <div className="flex flex-wrap gap-1">
                     <button
@@ -896,21 +871,21 @@ export default function InteractiveStudioPreview() {
                       onClick={() => applyDemoPrompt('sky')}
                       className="rounded-full border border-[#E2E2DF] bg-[#F7F7F5] px-2 py-0.5 text-[9.5px] font-medium text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                     >
-                      天空层次再压一点
+                      {t.agentTab.prompts.sky}
                     </button>
                     <button
                       type="button"
                       onClick={() => applyDemoPrompt('leica')}
                       className="rounded-full border border-[#E2E2DF] bg-[#F7F7F5] px-2 py-0.5 text-[9.5px] font-medium text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                     >
-                      切换莱卡德味
+                      {t.agentTab.prompts.leica}
                     </button>
                     <button
                       type="button"
                       onClick={() => applyDemoPrompt('reset')}
                       className="rounded-full border border-[#E2E2DF] bg-[#F7F7F5] px-2 py-0.5 text-[9.5px] font-medium text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                     >
-                      恢复均衡方案
+                      {t.agentTab.prompts.reset}
                     </button>
                   </div>
                 </div>
@@ -921,115 +896,116 @@ export default function InteractiveStudioPreview() {
                 <div className="rounded-xl border border-[#E6E6E4] bg-white p-2.5">
                   <div className="mb-1 flex items-center justify-between text-[10px]">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-[#333333]">AI 审片总评</span>
+                      <span className="font-semibold text-[#333333]">{t.aiTab.summaryTitle}</span>
                       <span className="rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-medium text-[#111111]">
-                        常规精修
+                        {t.aiTab.summaryBadge}
                       </span>
                     </div>
                     <span className="font-mono text-[9px] text-[#888888]">deepseek-flash</span>
                   </div>
                   <div className="mb-1 rounded bg-[#F7F7F5] px-2 py-1 text-[9.5px] text-[#444444]">
-                    <span className="text-[#888888]">光影特征：</span>
-                    <span className="font-medium text-[#111111]">
-                      晴朗侧逆光 · 淡雅蓝天与园林倒影反差
-                    </span>
+                    <span className="text-[#888888]">{t.aiTab.lightingLabel}</span>
+                    <span className="font-medium text-[#111111]">{t.aiTab.lightingValue}</span>
                   </div>
                   <p className="text-[10.5px] leading-relaxed text-[#555555]">
-                    保持天空空气通透不压灰，重点提亮古亭主体层次并微调湖面倒影通透感。
+                    {t.aiTab.summaryBody}
                   </p>
                 </div>
 
                 {/* Checklist Cards */}
                 <div className="space-y-1.5">
-                  {items.map((item) => (
-                    <div
-                      key={item.id}
-                      className={`relative overflow-hidden rounded-xl border p-2.5 transition ${
-                        item.enabled
-                          ? 'border-[#111111]/35 bg-white'
-                          : 'border-[#E6E6E4] bg-[#FBFBFA] opacity-65'
-                      }`}
-                    >
-                      {item.enabled && (
-                        <div className="pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[#111111]" />
-                      )}
-                      <div className="flex items-start gap-2">
-                        <button
-                          type="button"
-                          onClick={() => toggleItem(item.id)}
-                          aria-label={`切换 ${item.title}`}
-                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition ${
-                            item.enabled
-                              ? 'border-[#111111] bg-[#111111] text-white'
-                              : 'border-[#CCCCCC] bg-white'
-                          }`}
-                        >
-                          {item.enabled && <Check className="h-2.5 w-2.5 stroke-[3]" />}
-                        </button>
+                  {items.map((item) => {
+                    const itemCopy = t.aiTab.items[item.id];
+                    return (
+                      <div
+                        key={item.id}
+                        className={`relative overflow-hidden rounded-xl border p-2.5 transition ${
+                          item.enabled
+                            ? 'border-[#111111]/35 bg-white'
+                            : 'border-[#E6E6E4] bg-[#FBFBFA] opacity-65'
+                        }`}
+                      >
+                        {item.enabled && (
+                          <div className="pointer-events-none absolute top-2 bottom-2 left-0 w-[2.5px] rounded-r-full bg-[#111111]" />
+                        )}
+                        <div className="flex items-start gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleItem(item.id)}
+                            aria-label={t.aiTab.toggleAria(itemCopy.title)}
+                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition ${
+                              item.enabled
+                                ? 'border-[#111111] bg-[#111111] text-white'
+                                : 'border-[#CCCCCC] bg-white'
+                            }`}
+                          >
+                            {item.enabled && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                          </button>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-1">
-                            <button
-                              type="button"
-                              onClick={() => toggleItem(item.id)}
-                              className="truncate text-left text-[11px] font-semibold text-[#111111]"
-                            >
-                              {item.title}
-                            </button>
-                            {item.scope === 'region' && (
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-1">
                               <button
                                 type="button"
-                                onMouseEnter={() => setHoveredMaskId(item.id)}
-                                onMouseLeave={() => setHoveredMaskId(null)}
-                                onFocus={() => setHoveredMaskId(item.id)}
-                                onBlur={() => setHoveredMaskId(null)}
-                                className="inline-flex shrink-0 items-center gap-0.5 rounded border border-[#E2E2DF] bg-[#F7F7F5] px-1.5 py-0.5 text-[9.5px] font-medium text-[#333333] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                                onClick={() => toggleItem(item.id)}
+                                className="truncate text-left text-[11px] font-semibold text-[#111111]"
                               >
-                                <Eye className="h-2.5 w-2.5" />
-                                <span>选区</span>
+                                {itemCopy.title}
                               </button>
+                              {item.scope === 'region' && (
+                                <button
+                                  type="button"
+                                  onMouseEnter={() => setHoveredMaskId(item.id)}
+                                  onMouseLeave={() => setHoveredMaskId(null)}
+                                  onFocus={() => setHoveredMaskId(item.id)}
+                                  onBlur={() => setHoveredMaskId(null)}
+                                  className="inline-flex shrink-0 items-center gap-0.5 rounded border border-[#E2E2DF] bg-[#F7F7F5] px-1.5 py-0.5 text-[9.5px] font-medium text-[#333333] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+                                >
+                                  <Eye className="h-2.5 w-2.5" />
+                                  <span>{t.aiTab.maskBtn}</span>
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="mt-1 flex flex-wrap items-center gap-1">
+                              <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-medium text-[#444444]">
+                                {item.scope === 'region' ? (
+                                  <Scan className="h-2.5 w-2.5" />
+                                ) : (
+                                  <Layers className="h-2.5 w-2.5" />
+                                )}
+                                <span>{itemCopy.regionLabel}</span>
+                              </span>
+                              {itemCopy.chips.slice(0, 3).map((chip) => (
+                                <span
+                                  key={chip}
+                                  className="tabular-nums rounded bg-[#F7F7F5] px-1 py-[1px] text-[9px] text-[#666666]"
+                                >
+                                  {chip}
+                                </span>
+                              ))}
+                            </div>
+
+                            {item.enabled && (
+                              <div className="mt-1.5 flex items-center gap-2">
+                                <input
+                                  type="range"
+                                  min="0"
+                                  max="1.5"
+                                  step="0.05"
+                                  value={item.strength}
+                                  onChange={(e) => setStrength(item.id, parseFloat(e.target.value))}
+                                  className="notion-slider"
+                                />
+                                <span className="tabular-nums w-8 text-right text-[9.5px] font-medium text-[#111111]">
+                                  {Math.round(item.strength * 100)}%
+                                </span>
+                              </div>
                             )}
                           </div>
-
-                          <div className="mt-1 flex flex-wrap items-center gap-1">
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#F2F2EF] px-1.5 py-[1px] text-[9px] font-medium text-[#444444]">
-                              {item.scope === 'region' ? (
-                                <Scan className="h-2.5 w-2.5" />
-                              ) : (
-                                <Layers className="h-2.5 w-2.5" />
-                              )}
-                              <span>{item.regionLabel}</span>
-                            </span>
-                            {item.chips.slice(0, 3).map((chip) => (
-                              <span
-                                key={chip}
-                                className="tabular-nums rounded bg-[#F7F7F5] px-1 py-[1px] text-[9px] text-[#666666]"
-                              >
-                                {chip}
-                              </span>
-                            ))}
-                          </div>
-
-                          {item.enabled && (
-                            <div className="mt-1.5 flex items-center gap-2">
-                              <input
-                                type="range"
-                                min="0"
-                                max="1.5"
-                                step="0.05"
-                                value={item.strength}
-                                onChange={(e) => setStrength(item.id, parseFloat(e.target.value))}
-                                className="notion-slider"
-                              />
-                              <span className="tabular-nums w-8 text-right text-[9.5px] font-medium text-[#111111]">
-                                {Math.round(item.strength * 100)}%
-                              </span>
-                            </div>
-                          )}
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </>
             ) : (
@@ -1037,14 +1013,14 @@ export default function InteractiveStudioPreview() {
               <div className="space-y-2.5 rounded-xl border border-[#E6E6E4] bg-white p-3">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold text-[#111111]">
-                    基础光影 · 色彩科学微调
+                    {t.manualTab.title}
                   </span>
-                  <span className="text-[9.5px] text-[#888888]">实时渲染</span>
+                  <span className="text-[9.5px] text-[#888888]">{t.manualTab.badge}</span>
                 </div>
                 <div className="space-y-2">
                   <div>
                     <div className="mb-0.5 flex justify-between text-[10px]">
-                      <span className="text-[#555555]">曝光（Exposure）</span>
+                      <span className="text-[#555555]">{t.manualTab.exposure}</span>
                       <span className="tabular-nums font-medium text-[#111111]">
                         {manualExposure > 0 ? '+' : ''}
                         {manualExposure.toFixed(2)} EV
@@ -1062,7 +1038,7 @@ export default function InteractiveStudioPreview() {
                   </div>
                   <div>
                     <div className="mb-0.5 flex justify-between text-[10px]">
-                      <span className="text-[#555555]">对比度（Contrast）</span>
+                      <span className="text-[#555555]">{t.manualTab.contrast}</span>
                       <span className="tabular-nums font-medium text-[#111111]">
                         {manualContrast > 0 ? '+' : ''}
                         {Math.round(manualContrast)}
@@ -1080,7 +1056,7 @@ export default function InteractiveStudioPreview() {
                   </div>
                   <div>
                     <div className="mb-0.5 flex justify-between text-[10px]">
-                      <span className="text-[#555555]">减色密度（感知色度）</span>
+                      <span className="text-[#555555]">{t.manualTab.density}</span>
                       <span className="tabular-nums font-medium text-[#111111]">
                         {manualDensity > 0 ? '+' : ''}
                         {Math.round(manualDensity)}
@@ -1098,13 +1074,11 @@ export default function InteractiveStudioPreview() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1 border-t border-[#F0F0EE] pt-2 text-[9px] text-[#666666]">
-                  {['高光/阴影', '色温/色调', '白场/黑场', '8通道 HSL', '3-Way 色轮', '清晰度/去朦胧'].map(
-                    (tag) => (
-                      <span key={tag} className="rounded bg-[#F7F7F5] px-1.5 py-0.5">
-                        {tag}
-                      </span>
-                    ),
-                  )}
+                  {t.manualTab.tags.map((tag) => (
+                    <span key={tag} className="rounded bg-[#F7F7F5] px-1.5 py-0.5">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </div>
             )}
@@ -1119,14 +1093,14 @@ export default function InteractiveStudioPreview() {
                   onClick={selectRecommended}
                   className="rounded-[5px] py-1 font-medium text-[#555555] transition hover:bg-white hover:text-[#111111]"
                 >
-                  仅推荐
+                  {t.aiTab.footer.recommended}
                 </button>
                 <button
                   type="button"
                   onClick={selectAll}
                   className="rounded-[5px] py-1 font-medium text-[#555555] transition hover:bg-white hover:text-[#111111]"
                 >
-                  全选
+                  {t.aiTab.footer.selectAll}
                 </button>
                 <button
                   type="button"
@@ -1134,7 +1108,7 @@ export default function InteractiveStudioPreview() {
                   className="inline-flex items-center justify-center gap-1 rounded-[5px] py-1 font-medium text-[#555555] transition hover:bg-white hover:text-[#111111]"
                 >
                   <RotateCcw className="h-2.5 w-2.5" />
-                  <span>重置</span>
+                  <span>{t.aiTab.footer.reset}</span>
                 </button>
               </div>
             </div>
